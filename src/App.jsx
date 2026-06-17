@@ -1,23 +1,22 @@
 import "./App.css";
 
-
 import Header from "./Component/Header";
 import Section1 from "./Component/Section1";
 import Movie_Card from "./Component/Movie_Card";
 import { useEffect } from "react";
 import { useState } from "react";
 function App() {
-
   const [movies, setMovies] = useState([]);
   const [selectMovies, setSelectMovies] = useState([]);
   const [category, setCategory] = useState("popular");
-
+    const [loading,setLoading]=useState(false)
   console.log("movies>>>>>>>>", movies);
   useEffect(() => {
     getMovies(category);
   }, [category]);
 
   async function getMovies(category) {
+    setLoading(true)
     const response = await fetch(
       `https://api.themoviedb.org/3/movie/${category}?api_key=abce70ff9b50d52257bc4a8a8ed3cf41`,
     );
@@ -26,6 +25,7 @@ function App() {
     console.log("data>>>>>>", data);
     setMovies(data.results);
     setSelectMovies(data.results);
+    setLoading(false)
   }
 
   const getStarMovie = (star) => {
@@ -69,11 +69,7 @@ function App() {
 
   return (
     <div className="movie_list">
-      <div
-       className="logo"
-      >
-        MovieManic
-      </div>
+      <div className="logo">MovieManic</div>
 
       <Header getCategory={getCategory}></Header>
       <hr></hr>
@@ -83,9 +79,8 @@ function App() {
         getChange={getChange}
         getSort={getSort}
       ></Section1>
-     
-      <Movie_Card selectMovies={selectMovies}></Movie_Card>
-      
+
+      <Movie_Card selectMovies={selectMovies} loading={loading}></Movie_Card>
     </div>
   );
 }
